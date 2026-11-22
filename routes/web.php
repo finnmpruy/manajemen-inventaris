@@ -1,0 +1,42 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\ProdukController;
+use App\Http\Controllers\Admin\MutasiStokController;
+use App\Http\Controllers\Vendor\DashboardController as VendorDashboardController;
+use App\Http\Controllers\Vendor\PengadaanController as VendorPengadaanController;
+use App\Http\Controllers\Supervisor\DashboardController as SupervisorDashboardController;
+use App\Http\Controllers\Supervisor\ApprovalController as SupervisorApprovalController;
+
+// Rute Autentikasi Login & Logout
+Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
+Route::post('/login', [AuthController::class, 'login']);
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+Route::get('/', fn() => redirect()->route('login'));
+
+// Rute Khusus Admin / Logistik (Diproteksi session auth & middleware admin)
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(function () {
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::resource('produk', ProdukController::class)->only(['index', 'store']);
+    Route::get('/mutasi', [MutasiStokController::class, 'index'])->name('mutasi.index');
+    Route::post('/mutasi', [MutasiStokController::class, 'store'])->name('mutasi.store');
+});
+
+
+// Rute Khusus Vendor / Supplier (Diproteksi session auth & middleware Vendor)
+Route::prefix('vendor')->name('vendor.')->middleware(['auth', 'vendor'])->group(function () {
+    Route::get('/dashboard', [VendorDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/pengadaan', [VendorPengadaanController::class, 'index'])->name('pengadaan.index');
+    Route::put('/pengadaan/{id_pengadaan}', [VendorPengadaanController::class, 'update'])->name('pengadaan.update');
+});
+
+
+// Rute Khusus Supervisor (Diproteksi session auth & middleware Supervisor)
+Route::prefix('supervisor')->name('supervisor.')->middleware(['auth', 'supervisor'])->group(function () {
+    Route::get('/dashboard', [SupervisorDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/approval', [SupervisorApprovalController::class, 'index'])->name('approval.index');
+    Route::put('/approval/{id_pengadaan}', [SupervisorApprovalController::class, 'update'])->name('approval.update');
+});

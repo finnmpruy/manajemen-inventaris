@@ -1,0 +1,62 @@
+@extends('supervisor.layouts.app')
+
+@section('title', 'Persetujuan PO')
+@section('header-title', 'Persetujuan Pengajuan Pengadaan')
+
+@section('content')
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="px-6 py-5 border-b border-slate-100">
+            <h3 class="font-bold text-slate-800 text-base">Daftar Pengajuan Pengadaan</h3>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                    <tr
+                        class="bg-slate-50 border-b border-slate-100 text-slate-500 font-semibold text-xs uppercase tracking-wider">
+                        <th class="py-3 px-6">ID Pengadaan</th>
+                        <th class="py-3 px-6">Vendor</th>
+                        <th class="py-3 px-6">Tanggal</th>
+                        <th class="py-3 px-6">Status Persetujuan</th>
+                        <th class="py-3 px-6">Penyetujui</th>
+                        <th class="py-3 px-6">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-slate-700">
+                    @forelse($pengadaans as $po)
+                        <tr>
+                            <td class="py-4 px-6 font-mono font-medium">{{ $po->id_pengadaan }}</td>
+                            <td class="py-4 px-6">{{ $po->vendor->nama_vendor ?? $po->id_vendor }}</td>
+                            <td class="py-4 px-6">{{ $po->tanggal_pengadaan }}</td>
+                            <td class="py-4 px-6">
+                                <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-800">
+                                    {{ $po->status_persetujuan }}
+                                </span>
+                            </td>
+                            <td class="py-4 px-6">{{ $po->nama_penyetujui ?? '-' }}</td>
+                            <td class="py-4 px-6">
+                                <form action="{{ route('supervisor.approval.update', $po->id_pengadaan) }}" method="POST"
+                                    class="flex items-center space-x-2">
+                                    @csrf
+                                    @method('PUT')
+                                    <button type="submit" name="status_persetujuan" value="Approved"
+                                        class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded text-xs font-semibold">
+                                        Setujui
+                                    </button>
+                                    <button type="submit" name="status_persetujuan" value="Rejected"
+                                        class="bg-rose-600 hover:bg-rose-700 text-white px-3 py-1.5 rounded text-xs font-semibold">
+                                        Tolak
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" class="py-6 text-center text-slate-400">Belum ada data pengajuan pengadaan.
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+@endsection
