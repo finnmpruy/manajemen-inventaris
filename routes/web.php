@@ -5,10 +5,12 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ProdukController;
 use App\Http\Controllers\Admin\MutasiStokController;
+use App\Http\Controllers\Admin\PesananController as AdminPesananController;
 use App\Http\Controllers\Vendor\DashboardController as VendorDashboardController;
 use App\Http\Controllers\Vendor\PengadaanController as VendorPengadaanController;
 use App\Http\Controllers\Supervisor\DashboardController as SupervisorDashboardController;
 use App\Http\Controllers\Supervisor\ApprovalController as SupervisorApprovalController;
+use App\Http\Controllers\Pelanggan\DashboardController as PelangganDashboardController;
 
 // Rute Autentikasi Login & Logout
 Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
@@ -23,6 +25,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::resource('produk', ProdukController::class)->only(['index', 'store']);
     Route::get('/mutasi', [MutasiStokController::class, 'index'])->name('mutasi.index');
     Route::post('/mutasi', [MutasiStokController::class, 'store'])->name('mutasi.store');
+    Route::get('/pesanan', [AdminPesananController::class, 'index'])->name('pesanan.index');
+    Route::put('/pesanan/{id_pesanan}', [AdminPesananController::class, 'update'])->name('pesanan.update');
 });
 
 
@@ -39,4 +43,11 @@ Route::prefix('supervisor')->name('supervisor.')->middleware(['auth', 'superviso
     Route::get('/dashboard', [SupervisorDashboardController::class, 'index'])->name('dashboard');
     Route::get('/approval', [SupervisorApprovalController::class, 'index'])->name('approval.index');
     Route::put('/approval/{id_pengadaan}', [SupervisorApprovalController::class, 'update'])->name('approval.update');
+});
+
+
+// Rute Khusus Pelanggan (Diproteksi session auth & middleware Pelanggan)
+Route::prefix('pelanggan')->name('pelanggan.')->middleware(['auth', 'pelanggan'])->group(function () {
+    Route::get('/dashboard', [PelangganDashboardController::class, 'index'])->name('dashboard');
+    Route::post('/pesanan', [PelangganDashboardController::class, 'storePesanan'])->name('pesanan.store');
 });

@@ -56,6 +56,18 @@
                         <span>Mutasi Barang</span>
                     </a>
                 </div>
+
+                <!-- Grup 3: Transaksi Pelanggan -->
+                <div class="space-y-1.5">
+                    <p class="px-4 text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-2">Transaksi
+                        Pelanggan</p>
+
+                    <a href="{{ route('admin.pesanan.index') }}"
+                        class="flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition {{ request()->routeIs('admin.pesanan.*') ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/20' : 'hover:bg-slate-800/60 text-slate-400 hover:text-white' }}">
+                        <span>🛒</span>
+                        <span>Pesanan Pelanggan</span>
+                    </a>
+                </div>
             </nav>
 
             <!-- User Session Footer di Sidebar -->
