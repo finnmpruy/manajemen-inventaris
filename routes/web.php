@@ -11,6 +11,7 @@ use App\Http\Controllers\Vendor\PengadaanController as VendorPengadaanController
 use App\Http\Controllers\Supervisor\DashboardController as SupervisorDashboardController;
 use App\Http\Controllers\Supervisor\ApprovalController as SupervisorApprovalController;
 use App\Http\Controllers\Pelanggan\DashboardController as PelangganDashboardController;
+use App\Http\Controllers\Admin\PengadaanController as AdminPengadaanController;
 
 // Rute Autentikasi Login & Logout
 Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
@@ -27,6 +28,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::post('/mutasi', [MutasiStokController::class, 'store'])->name('mutasi.store');
     Route::get('/pesanan', [AdminPesananController::class, 'index'])->name('pesanan.index');
     Route::put('/pesanan/{id_pesanan}', [AdminPesananController::class, 'update'])->name('pesanan.update');
+    Route::get('/pengadaan', [AdminPengadaanController::class, 'index'])->name('pengadaan.index');
+    Route::post('/pengadaan', [AdminPengadaanController::class, 'store'])->name('pengadaan.store');
+    Route::resource('produk', ProdukController::class)->only(['index', 'store', 'update', 'destroy']);
 });
 
 

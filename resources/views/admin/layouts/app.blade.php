@@ -55,6 +55,11 @@
                         <span>🔄</span>
                         <span>Mutasi Barang</span>
                     </a>
+                    <a href="{{ route('admin.pengadaan.index') }}"
+                        class="flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition {{ request()->routeIs('admin.pengadaan.*') ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/20' : 'text-slate-400 hover:bg-slate-800/60 hover:text-white' }}">
+                        <span>📋</span>
+                        <span>Pengadaan / PO</span>
+                    </a>
                 </div>
 
                 <!-- Grup 3: Transaksi Pelanggan -->
@@ -68,6 +73,7 @@
                         <span>Pesanan Pelanggan</span>
                     </a>
                 </div>
+
             </nav>
 
             <!-- User Session Footer di Sidebar -->
@@ -79,7 +85,8 @@
                             {{ substr(Auth::user()->name ?? 'A', 0, 1) }}
                         </div>
                         <div class="truncate">
-                            <p class="text-xs font-bold text-white truncate">{{ Auth::user()->name ?? 'Administrator' }}
+                            <p class="text-xs font-bold text-white truncate">
+                                {{ Auth::user()->name ?? 'Administrator' }}
                             </p>
                             <p class="text-[11px] text-slate-400 truncate">{{ Auth::user()->email ?? '-' }}</p>
                         </div>
