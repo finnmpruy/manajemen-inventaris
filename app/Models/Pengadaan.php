@@ -13,8 +13,17 @@ class Pengadaan extends Model
 
     protected $guarded = [];
 
+    protected $casts = [
+        'tanggal_diterima' => 'datetime',
+    ];
+
     public function vendor()
     {
         return $this->belongsTo(Vendor::class, 'id_vendor', 'id_vendor');
+    }
+
+    public function produk()
+    {
+        return $this->belongsTo(Produk::class, 'id_produk', 'id_produk');
     }
 }

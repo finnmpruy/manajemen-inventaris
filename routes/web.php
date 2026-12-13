@@ -30,6 +30,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::put('/pesanan/{id_pesanan}', [AdminPesananController::class, 'update'])->name('pesanan.update');
     Route::get('/pengadaan', [AdminPengadaanController::class, 'index'])->name('pengadaan.index');
     Route::post('/pengadaan', [AdminPengadaanController::class, 'store'])->name('pengadaan.store');
+    Route::post('/pengadaan/{id_pengadaan}/terima', [AdminPengadaanController::class, 'receive'])->name('pengadaan.receive');
     Route::resource('produk', ProdukController::class)->only(['index', 'store', 'update', 'destroy']);
 });
 

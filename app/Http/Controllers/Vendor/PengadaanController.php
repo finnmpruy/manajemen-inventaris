@@ -14,7 +14,7 @@ class PengadaanController extends Controller
     {
         $userAktif = Auth::user();
         $vendor = Vendor::first();
-        $pengadaans = Pengadaan::with('vendor')->latest()->get();
+        $pengadaans = Pengadaan::with(['vendor', 'produk'])->latest()->get();
 
         return view('vendor.pengadaan.index', compact('userAktif', 'vendor', 'pengadaans'));
     }
@@ -28,10 +28,17 @@ class PengadaanController extends Controller
         ]);
 
         $pengadaan = Pengadaan::findOrFail($id_pengadaan);
+
+        if ($pengadaan->status_persetujuan !== 'Approved') {
+            return back()->withErrors([
+                'status_po' => "PO {$pengadaan->nomor_po} berstatus {$pengadaan->status_persetujuan} dan belum disetujui Supervisor.",
+            ]);
+        }
+
         $pengadaan->update([
             'status_po' => $request->status_po,
-            'surat_jalan' => $request->surat_jalan ?? $pengadaan->surat_jalan,
-            'faktur' => $request->faktur ?? $pengadaan->faktur,
+            'surat_jalan' => $request->filled('surat_jalan') ? $request->surat_jalan : $pengadaan->surat_jalan,
+            'faktur' => $request->filled('faktur') ? $request->faktur : $pengadaan->faktur,
         ]);
 
         return back()->with('success', 'Status PO dan dokumen pengiriman/faktur berhasil diperbarui.');

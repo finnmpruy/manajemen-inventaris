@@ -176,7 +176,7 @@
                 <section class="bg-white rounded-xl border border-slate-200 p-6">
                     <h3 class="text-sm font-bold text-slate-900 mb-4">Form Pengajuan Pengadaan Baru</h3>
                     <form action="{{ route('admin.pengadaan.store') }}" method="POST"
-                        class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+                        class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
                         @csrf
                         <div>
                             <label for="id_vendor" class="block text-xs font-semibold text-slate-600 mb-1.5">Pilih
@@ -191,6 +191,29 @@
                                     </option>
                                 @endforeach
                             </select>
+                        </div>
+
+                        <div>
+                            <label for="id_produk" class="block text-xs font-semibold text-slate-600 mb-1.5">Pilih
+                                Produk</label>
+                            <select name="id_produk" id="id_produk" required
+                                class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                                <option value="">-- Pilih Produk --</option>
+                                @foreach ($produks as $produk)
+                                    <option value="{{ $produk->id_produk }}"
+                                        {{ old('id_produk') == $produk->id_produk ? 'selected' : '' }}>
+                                        {{ $produk->id_produk }} - {{ $produk->nama_produk }} (Stok: {{ $produk->stok }})
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="jumlah" class="block text-xs font-semibold text-slate-600 mb-1.5">Jumlah
+                                Unit</label>
+                            <input type="number" name="jumlah" id="jumlah" min="1"
+                                value="{{ old('jumlah', 10) }}" required
+                                class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
                         </div>
 
                         <div>
@@ -213,7 +236,7 @@
                 <!-- Daftar Pengajuan Pengadaan -->
                 <section class="bg-white rounded-xl border border-slate-200 overflow-hidden">
                     <div class="px-6 py-4 border-b border-slate-200">
-                        <h3 class="text-sm font-bold text-slate-900">Daftar Pengajuan Pengadaan</h3>
+                        <h3 class="text-sm font-bold text-slate-900">Daftar Pengajuan Pengadaan & Penerimaan PO</h3>
                     </div>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse text-sm">
@@ -223,10 +246,13 @@
                                     <th class="py-3 px-5">ID Pengadaan</th>
                                     <th class="py-3 px-5">Nomor PO</th>
                                     <th class="py-3 px-5">Vendor</th>
+                                    <th class="py-3 px-5">Produk & Jumlah</th>
                                     <th class="py-3 px-5">Tanggal</th>
                                     <th class="py-3 px-5">Persetujuan</th>
                                     <th class="py-3 px-5">Status PO</th>
-                                    <th class="py-3 px-5">Pembayaran</th>
+                                    <th class="py-3 px-5">Surat Jalan & Faktur</th>
+                                    <th class="py-3 px-5">Penerimaan</th>
+                                    <th class="py-3 px-5">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-slate-100">
@@ -239,17 +265,76 @@
                                         <td class="py-3.5 px-5 font-semibold text-slate-900">
                                             {{ $pgd->vendor->nama_vendor ?? ($pgd->vendor->name ?? $pgd->id_vendor) }}
                                         </td>
+                                        <td class="py-3.5 px-5 text-xs text-slate-700">
+                                            @if ($pgd->produk)
+                                                <div class="font-semibold text-slate-900">{{ $pgd->produk->nama_produk }}</div>
+                                                <div class="text-slate-500">{{ $pgd->id_produk }} • {{ $pgd->jumlah ?? 0 }} unit</div>
+                                            @else
+                                                <span class="text-slate-400">Belum ditentukan</span>
+                                            @endif
+                                        </td>
                                         <td class="py-3.5 px-5 text-slate-600 whitespace-nowrap">
                                             {{ $pgd->tanggal_pengadaan }}</td>
                                         <td class="py-3.5 px-5 text-slate-700">{{ $pgd->status_persetujuan ?? '-' }}
                                         </td>
                                         <td class="py-3.5 px-5 text-slate-700">{{ $pgd->status_po ?? '-' }}</td>
-                                        <td class="py-3.5 px-5 text-slate-700">{{ $pgd->status_pembayaran ?? '-' }}
+                                        <td class="py-3.5 px-5 text-xs text-slate-600">
+                                            <div>SJ: <b>{{ $pgd->surat_jalan ?? '-' }}</b></div>
+                                            <div>Faktur: <b>{{ $pgd->faktur ?? '-' }}</b></div>
+                                        </td>
+                                        <td class="py-3.5 px-5 text-xs">
+                                            @if (($pgd->status_penerimaan ?? 'Belum Diterima') === 'Diterima')
+                                                <span
+                                                    class="inline-flex items-center px-2.5 py-0.5 rounded-full font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                                    ✓ Diterima
+                                                </span>
+                                                @if ($pgd->tanggal_diterima)
+                                                    <div class="text-[11px] text-slate-500 mt-1">
+                                                        {{ $pgd->tanggal_diterima->format('Y-m-d H:i') }}
+                                                        ({{ $pgd->penerima ?? 'Admin' }})
+                                                    </div>
+                                                @endif
+                                            @else
+                                                <span
+                                                    class="inline-flex items-center px-2.5 py-0.5 rounded-full font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+                                                    Belum Diterima
+                                                </span>
+                                            @endif
+                                        </td>
+                                        <td class="py-3.5 px-5">
+                                            @if ($pgd->status_persetujuan === 'Approved' && $pgd->status_po === 'Completed' && ($pgd->status_penerimaan ?? 'Belum Diterima') !== 'Diterima')
+                                                <form action="{{ route('admin.pengadaan.receive', $pgd->id_pengadaan) }}"
+                                                    method="POST" class="flex flex-col space-y-1.5 min-w-[160px]">
+                                                    @csrf
+                                                    @if (!$pgd->id_produk || !$pgd->jumlah)
+                                                        <select name="id_produk" required
+                                                            class="px-2 py-1 border border-slate-300 rounded text-xs bg-white">
+                                                            <option value="">-- Produk --</option>
+                                                            @foreach ($produks as $produk)
+                                                                <option value="{{ $produk->id_produk }}">
+                                                                    {{ $produk->id_produk }} - {{ $produk->nama_produk }}
+                                                                </option>
+                                                            @endforeach
+                                                        </select>
+                                                        <input type="number" name="jumlah" min="1" required
+                                                            placeholder="Jumlah"
+                                                            class="px-2 py-1 border border-slate-300 rounded text-xs">
+                                                    @endif
+                                                    <button type="submit"
+                                                        class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
+                                                        Terima Barang
+                                                    </button>
+                                                </form>
+                                            @elseif (($pgd->status_penerimaan ?? 'Belum Diterima') === 'Diterima')
+                                                <span class="text-xs text-emerald-700 font-semibold">Stok Masuk</span>
+                                            @else
+                                                <span class="text-xs text-slate-400">Menunggu PO Completed</span>
+                                            @endif
                                         </td>
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="7" class="py-6 text-center text-slate-400 text-sm">Belum ada
+                                        <td colspan="10" class="py-6 text-center text-slate-400 text-sm">Belum ada
                                             data pengajuan pengadaan.</td>
                                     </tr>
                                 @endforelse
