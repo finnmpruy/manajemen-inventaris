@@ -126,8 +126,7 @@
                                 <option value="">-- Pilih Produk --</option>
                                 @foreach ($produks as $produk)
                                     <option value="{{ $produk->id_produk }}" data-stok="{{ $produk->stok }}"
-                                        {{ old('id_produk') == $produk->id_produk ? 'selected' : '' }}
-                                        {{ $produk->stok <= 0 ? 'disabled' : '' }}>
+                                        {{ old('id_produk') == $produk->id_produk ? 'selected' : '' }}>
                                         {{ $produk->id_produk }} - {{ $produk->nama_produk }} (Rp
                                         {{ number_format($produk->harga, 0, ',', '.') }} | Stok: {{ $produk->stok }})
                                     </option>
@@ -185,18 +184,6 @@
                             </thead>
                             <tbody class="divide-y divide-slate-100">
                                 @forelse ($produks as $produk)
-                                    @php
-                                        if ($produk->stok <= 0) {
-                                            $statusLabel = 'Habis';
-                                            $badgeClass = 'bg-rose-50 text-rose-700 border border-rose-200';
-                                        } elseif ($produk->stok <= $produk->stok_minimum) {
-                                            $statusLabel = 'Stok Minimum';
-                                            $badgeClass = 'bg-amber-50 text-amber-700 border border-amber-200';
-                                        } else {
-                                            $statusLabel = 'Aman';
-                                            $badgeClass = 'bg-emerald-50 text-emerald-700 border border-emerald-200';
-                                        }
-                                    @endphp
                                     <tr class="baris-produk hover:bg-slate-50"
                                         data-search="{{ strtolower($produk->id_produk . ' ' . $produk->nama_produk . ' ' . $produk->kategori . ' ' . ($produk->spesifikasi ?? '')) }}">
                                         <td class="py-3.5 px-5 font-mono text-xs font-semibold text-slate-700">
@@ -211,15 +198,15 @@
                                         <td class="py-3.5 px-5 font-semibold text-slate-800">{{ $produk->stok }}</td>
                                         <td class="py-3.5 px-5 whitespace-nowrap">
                                             <span
-                                                class="px-2.5 py-0.5 rounded-full text-xs font-semibold {{ $badgeClass }}">
-                                                {{ $statusLabel }}
+                                                class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                                Aman
                                             </span>
                                         </td>
                                     </tr>
                                 @empty
                                     <tr>
                                         <td colspan="7" class="py-6 text-center text-slate-400 text-sm">Belum ada
-                                            data produk di katalog.</td>
+                                            produk tersedia di katalog saat ini.</td>
                                     </tr>
                                 @endforelse
                             </tbody>

@@ -345,9 +345,19 @@ class AppRegressionTest extends TestCase
             'status_pesanan' => 'Pending',
         ]);
 
+        $produkAman = Produk::create([
+            'id_produk' => 'PRD-AMAN',
+            'nama_produk' => 'Flange Steel Aman',
+            'kategori' => 'Mechanical',
+            'spesifikasi' => 'Carbon Steel',
+            'harga' => 1500000,
+            'stok' => 20,
+            'stok_minimum' => 10,
+        ]);
+
         $this->actingAs($this->pelanggan)
             ->post(route('pelanggan.pesanan.store'), [
-                'id_produk' => 'PRD-001',
+                'id_produk' => $produkAman->id_produk,
                 'jumlah' => 1,
             ])
             ->assertRedirect(route('pelanggan.dashboard'))
@@ -358,6 +368,8 @@ class AppRegressionTest extends TestCase
 
     public function test_pesanan_shipped_and_pengadaan_mark_paid_workflows(): void
     {
+        $this->produk->update(['stok' => 20, 'stok_minimum' => 10]);
+
         $this->actingAs($this->pelanggan)
             ->post(route('pelanggan.pesanan.store'), [
                 'id_produk' => 'PRD-001',
@@ -376,7 +388,7 @@ class AppRegressionTest extends TestCase
             ->assertSessionHasNoErrors();
 
         $this->assertSame('Shipped', $pesanan->fresh()->status_pesanan);
-        $this->assertSame(3, $this->produk->fresh()->stok);
+        $this->assertSame(18, $this->produk->fresh()->stok);
 
         $pgd = Pengadaan::create([
             'id_pengadaan' => 'PGD-20261228-010',
@@ -397,5 +409,67 @@ class AppRegressionTest extends TestCase
             ->assertSessionHasNoErrors();
 
         $this->assertSame('Paid', $pgd->fresh()->status_pembayaran);
+    }
+
+    public function test_pelanggan_cannot_see_or_order_products_at_or_below_minimum_stock(): void
+    {
+        $produkTepatMin = Produk::create([
+            'id_produk' => 'PRD-MIN',
+            'nama_produk' => 'Produk Tepat Minimum',
+            'kategori' => 'Mechanical',
+            'harga' => 100000,
+            'stok' => 10,
+            'stok_minimum' => 10,
+        ]);
+
+        $produkHabis = Produk::create([
+            'id_produk' => 'PRD-HABIS',
+            'nama_produk' => 'Produk Habis',
+            'kategori' => 'Mechanical',
+            'harga' => 100000,
+            'stok' => 0,
+            'stok_minimum' => 0,
+        ]);
+
+        $produkAman = Produk::create([
+            'id_produk' => 'PRD-AMAN',
+            'nama_produk' => 'Produk Stok Aman',
+            'kategori' => 'Mechanical',
+            'harga' => 100000,
+            'stok' => 11,
+            'stok_minimum' => 10,
+        ]);
+
+        // Dashboard pelanggan hanya menampilkan produk dengan stok > stok_minimum (dan > 0)
+        $this->actingAs($this->pelanggan)
+            ->get(route('pelanggan.dashboard'))
+            ->assertOk()
+            ->assertSee($produkAman->id_produk)
+            ->assertDontSee($this->produk->id_produk) // stok 5 <= min 10
+            ->assertDontSee($produkTepatMin->id_produk) // stok 10 <= min 10
+            ->assertDontSee($produkHabis->id_produk) // stok 0
+            ->assertDontSee('Stok Minimum');
+
+        // Pengajuan pesanan langsung ke endpoint juga ditolak untuk produk stok minimum / habis
+        foreach ([$this->produk, $produkTepatMin, $produkHabis] as $blocked) {
+            $this->actingAs($this->pelanggan)
+                ->post(route('pelanggan.pesanan.store'), [
+                    'id_produk' => $blocked->id_produk,
+                    'jumlah' => 1,
+                ])
+                ->assertSessionHasErrors('jumlah');
+        }
+
+        $this->assertSame(0, Pesanan::count());
+
+        // Produk dengan stok > stok_minimum tetap bisa dipesan
+        $this->actingAs($this->pelanggan)
+            ->post(route('pelanggan.pesanan.store'), [
+                'id_produk' => $produkAman->id_produk,
+                'jumlah' => 1,
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(1, Pesanan::count());
     }
 }

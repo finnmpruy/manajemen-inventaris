@@ -14,7 +14,10 @@ class DashboardController extends Controller
 {
     public function index()
     {
-        $produks = Produk::orderBy('nama_produk', 'asc')->get();
+        $produks = Produk::whereColumn('stok', '>', 'stok_minimum')
+            ->where('stok', '>', 0)
+            ->orderBy('nama_produk', 'asc')
+            ->get();
         $pesanans = Pesanan::with('produk')
             ->where('user_id', Auth::id())
             ->orderBy('created_at', 'desc')
@@ -34,6 +37,10 @@ class DashboardController extends Controller
         try {
             $idPesanan = DB::transaction(function () use ($request) {
                 $produk = Produk::lockForUpdate()->findOrFail($request->id_produk);
+
+                if ($produk->stok <= 0 || $produk->stok <= $produk->stok_minimum) {
+                    throw new \RuntimeException("Produk {$produk->nama_produk} sedang tidak tersedia untuk dipesan karena stok habis atau berada pada batas minimum.");
+                }
 
                 if ($produk->stok < $request->jumlah) {
                     throw new \RuntimeException("Stok {$produk->nama_produk} tidak mencukupi (tersisa {$produk->stok} unit).");
