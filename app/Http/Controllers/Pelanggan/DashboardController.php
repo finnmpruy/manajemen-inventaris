@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Pelanggan;
 use App\Http\Controllers\Controller;
 use App\Models\Pesanan;
 use App\Models\Produk;
+use App\Support\IdGenerator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
@@ -29,31 +31,32 @@ class DashboardController extends Controller
             'catatan' => ['nullable', 'string', 'max:500'],
         ]);
 
-        $produk = Produk::findOrFail($request->id_produk);
+        try {
+            $idPesanan = DB::transaction(function () use ($request) {
+                $produk = Produk::lockForUpdate()->findOrFail($request->id_produk);
 
-        if ($produk->stok < $request->jumlah) {
-            return back()->withErrors([
-                'jumlah' => "Stok {$produk->nama_produk} tidak mencukupi (tersisa {$produk->stok} unit).",
-            ])->withInput();
+                if ($produk->stok < $request->jumlah) {
+                    throw new \RuntimeException("Stok {$produk->nama_produk} tidak mencukupi (tersisa {$produk->stok} unit).");
+                }
+
+                $idPesanan = IdGenerator::pesananId();
+
+                Pesanan::create([
+                    'id_pesanan' => $idPesanan,
+                    'user_id' => Auth::id(),
+                    'id_produk' => $produk->id_produk,
+                    'jumlah' => $request->jumlah,
+                    'total_harga' => $produk->harga * $request->jumlah,
+                    'tanggal_pesanan' => now()->toDateString(),
+                    'status_pesanan' => 'Pending',
+                    'catatan' => $request->catatan,
+                ]);
+
+                return $idPesanan;
+            });
+        } catch (\RuntimeException $e) {
+            return back()->withErrors(['jumlah' => $e->getMessage()])->withInput();
         }
-
-        // Generate ID Pesanan otomatis: ORD-001, ORD-002, dst.
-        $lastPesanan = Pesanan::orderBy('id_pesanan', 'desc')->first();
-        $nextNumber = $lastPesanan
-            ? ((int) substr($lastPesanan->id_pesanan, 4)) + 1
-            : 1;
-        $idPesanan = 'ORD-' . str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
-
-        Pesanan::create([
-            'id_pesanan' => $idPesanan,
-            'user_id' => Auth::id(),
-            'id_produk' => $produk->id_produk,
-            'jumlah' => $request->jumlah,
-            'total_harga' => $produk->harga * $request->jumlah,
-            'tanggal_pesanan' => now()->toDateString(),
-            'status_pesanan' => 'Pending',
-            'catatan' => $request->catatan,
-        ]);
 
         return redirect()->route('pelanggan.dashboard')
             ->with('success', "Pesanan {$idPesanan} berhasil diajukan dan menunggu konfirmasi Admin.");

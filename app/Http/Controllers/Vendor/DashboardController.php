@@ -12,9 +12,10 @@ class DashboardController extends Controller
     public function index()
     {
         $userAktif = Auth::user();
-        // Contoh pemetaan awal ke vendor utama (bisa dikembangkan relasi user_id -> id_vendor)
-        $vendor = Vendor::first();
-        $pengadaans = Pengadaan::with('vendor')->latest()->get();
+        $vendor = $userAktif->id_vendor ? Vendor::find($userAktif->id_vendor) : null;
+        $pengadaans = $vendor
+            ? Pengadaan::with('vendor')->where('id_vendor', $vendor->id_vendor)->latest()->get()
+            : collect();
 
         $totalPo = $pengadaans->count();
         $poMenunggu = $pengadaans->where('status_po', 'Sent')->count();

@@ -29,6 +29,7 @@
                             @php
                                 $statusColor = match($pesanan->status_pesanan) {
                                     'Approved' => 'bg-emerald-50 text-emerald-700 border border-emerald-200',
+                                    'Shipped' => 'bg-blue-50 text-blue-700 border border-blue-200',
                                     'Rejected' => 'bg-rose-50 text-rose-700 border border-rose-200',
                                     default => 'bg-amber-50 text-amber-700 border border-amber-200',
                                 };
@@ -66,6 +67,16 @@
                                                 </button>
                                             </form>
                                         </div>
+                                    @elseif ($pesanan->status_pesanan === 'Approved')
+                                        <form action="{{ route('admin.pesanan.update', $pesanan->id_pesanan) }}" method="POST">
+                                            @csrf
+                                            @method('PUT')
+                                            <input type="hidden" name="status_pesanan" value="Shipped">
+                                            <button type="submit"
+                                                class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition">
+                                                Kirim (Shipped)
+                                            </button>
+                                        </form>
                                     @else
                                         <span class="text-xs text-slate-400">Selesai</span>
                                     @endif

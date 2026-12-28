@@ -23,7 +23,7 @@ Route::get('/', fn() => redirect()->route('login'));
 // Rute Khusus Admin / Logistik (Diproteksi session auth & middleware admin)
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-    Route::resource('produk', ProdukController::class)->only(['index', 'store']);
+    Route::resource('produk', ProdukController::class)->only(['index', 'store', 'update', 'destroy']);
     Route::get('/mutasi', [MutasiStokController::class, 'index'])->name('mutasi.index');
     Route::post('/mutasi', [MutasiStokController::class, 'store'])->name('mutasi.store');
     Route::get('/pesanan', [AdminPesananController::class, 'index'])->name('pesanan.index');
@@ -31,7 +31,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::get('/pengadaan', [AdminPengadaanController::class, 'index'])->name('pengadaan.index');
     Route::post('/pengadaan', [AdminPengadaanController::class, 'store'])->name('pengadaan.store');
     Route::post('/pengadaan/{id_pengadaan}/terima', [AdminPengadaanController::class, 'receive'])->name('pengadaan.receive');
-    Route::resource('produk', ProdukController::class)->only(['index', 'store', 'update', 'destroy']);
+    Route::post('/pengadaan/{id_pengadaan}/bayar', [AdminPengadaanController::class, 'markPaid'])->name('pengadaan.bayar');
 });
 
 

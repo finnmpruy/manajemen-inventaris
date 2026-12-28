@@ -39,13 +39,6 @@ class PengadaanPenerimaanTest extends TestCase
             'role' => 'Supervisor',
         ]);
 
-        $this->vendorUser = User::forceCreate([
-            'name' => 'Supplier Mitra',
-            'email' => 'vendor@test.com',
-            'password' => Hash::make('password123'),
-            'role' => 'Vendor',
-        ]);
-
         $this->produk = Produk::create([
             'id_produk' => 'PRD-001',
             'nama_produk' => 'Valve Industri ANSI 300',
@@ -62,6 +55,14 @@ class PengadaanPenerimaanTest extends TestCase
             'alamat' => 'Cikarang',
             'kontak' => '021-5558899',
             'profil_katalog' => 'Valve',
+        ]);
+
+        $this->vendorUser = User::forceCreate([
+            'name' => 'Supplier Mitra',
+            'email' => 'vendor@test.com',
+            'password' => Hash::make('password123'),
+            'role' => 'Vendor',
+            'id_vendor' => $this->vendor->id_vendor,
         ]);
     }
 

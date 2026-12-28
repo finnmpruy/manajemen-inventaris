@@ -24,7 +24,8 @@ class DatabaseSeeder extends Seeder
             'name' => 'Supplier Mitra Teknik',
             'email' => 'vendor@supplier.com',
             'password' => Hash::make('password123'),
-            'role' => 'Vendor'
+            'role' => 'Vendor',
+            'id_vendor' => 'VND-001',
         ]);
 
         User::create([

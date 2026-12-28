@@ -11,13 +11,10 @@ class SupervisorMiddleware
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if (Auth::check() && Auth::user()->role === 'Supervisor') {
-            return $next($request);
+        if (!Auth::check() || Auth::user()->role !== 'Supervisor') {
+            abort(403, 'Akses ditolak! Halaman ini khusus untuk Supervisor.');
         }
 
-        Auth::logout();
-        return redirect()->route('login')->withErrors([
-            'email' => 'Akses ditolak! Halaman ini khusus untuk Supervisor.'
-        ]);
+        return $next($request);
     }
 }

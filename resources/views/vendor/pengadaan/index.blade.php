@@ -25,9 +25,9 @@
                 <tbody class="divide-y divide-slate-100 text-slate-700">
                     @forelse($pengadaans as $po)
                         <tr>
-                            <td class="py-4 px-6 font-mono font-medium">{{ $po->id_pengadaan }}</td>
-                            <td class="py-4 px-6">{{ $po->tanggal_pengadaan }}</td>
-                            <td class="py-4 px-6 font-mono">{{ $po->nomor_po ?? '-' }}</td>
+                            <td class="py-4 px-6 font-mono font-medium whitespace-nowrap">{{ $po->id_pengadaan }}</td>
+                            <td class="py-4 px-6 whitespace-nowrap">{{ $po->tanggal_pengadaan }}</td>
+                            <td class="py-4 px-6 font-mono whitespace-nowrap">{{ $po->nomor_po ?? '-' }}</td>
                             <td class="py-4 px-6 text-xs">
                                 @if ($po->produk)
                                     <div class="font-semibold text-slate-900">{{ $po->produk->nama_produk }}</div>
@@ -36,7 +36,7 @@
                                     <span class="text-slate-400">-</span>
                                 @endif
                             </td>
-                            <td class="py-4 px-6">
+                            <td class="py-4 px-6 whitespace-nowrap">
                                 <span
                                     class="px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
                                     {{ $po->status_po }}
@@ -48,19 +48,28 @@
                                     Penerimaan: <b>{{ $po->status_penerimaan ?? 'Belum Diterima' }}</b>
                                 </div>
                             </td>
-                            <td class="py-4 px-6 text-xs">
+                            <td class="py-4 px-6 text-xs whitespace-nowrap">
                                 <div>SJ: <b>{{ $po->surat_jalan ?? '-' }}</b></div>
                                 <div>Faktur: <b>{{ $po->faktur ?? '-' }}</b></div>
                             </td>
                             <td class="py-4 px-6">
-                                @if ($po->status_persetujuan === 'Approved')
+                                @if (($po->status_penerimaan ?? 'Belum Diterima') === 'Diterima')
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
+                                        Terkunci (Sudah Diterima)
+                                    </span>
+                                @elseif ($po->status_persetujuan === 'Approved')
                                     <form action="{{ route('vendor.pengadaan.update', $po->id_pengadaan) }}" method="POST"
-                                        class="flex flex-col space-y-2">
+                                        class="flex flex-col space-y-2 min-w-[160px]">
                                         @csrf
                                         @method('PUT')
-                                        <select name="status_po" class="px-2 py-1 border rounded text-xs bg-white">
-                                            <option value="Confirmed" {{ $po->status_po == 'Confirmed' ? 'selected' : '' }}>
-                                                Confirmed</option>
+                                        <select name="status_po" required class="px-2 py-1 border rounded text-xs bg-white">
+                                            <option value="" disabled {{ in_array($po->status_po, ['Draft', 'Sent'], true) ? 'selected' : '' }}>
+                                                -- Pilih Status --
+                                            </option>
+                                            @if ($po->status_po !== 'Completed')
+                                                <option value="Confirmed" {{ $po->status_po == 'Confirmed' ? 'selected' : '' }}>
+                                                    Confirmed</option>
+                                            @endif
                                             <option value="Completed" {{ $po->status_po == 'Completed' ? 'selected' : '' }}>
                                                 Completed</option>
                                         </select>

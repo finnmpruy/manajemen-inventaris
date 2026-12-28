@@ -5,30 +5,6 @@
 
 @section('content')
     <div class="space-y-6">
-        <!-- Notifikasi Sukses (Hilang Otomatis 3 Detik) -->
-        @if (session('success'))
-            <div id="flash-alert"
-                class="px-4 py-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-medium flex items-center justify-between transition-opacity duration-500">
-                <span>{{ session('success') }}</span>
-                <button type="button" onclick="tutupAlert()"
-                    class="text-emerald-600 hover:text-emerald-900 font-bold text-base leading-none ml-4">×</button>
-            </div>
-        @endif
-
-        <!-- Notifikasi Error Validasi / Hapus -->
-        @if ($errors->any())
-            <div id="error-alert"
-                class="px-4 py-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm flex items-start justify-between">
-                <ul class="list-disc list-inside space-y-1">
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-                <button type="button" onclick="document.getElementById('error-alert').remove()"
-                    class="text-rose-600 hover:text-rose-900 font-bold text-base leading-none ml-4">×</button>
-            </div>
-        @endif
-
         <!-- Form Tambah Produk -->
         <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-6">
             <h3 class="font-bold text-slate-800 text-base mb-4">Tambah Produk Baru (DataStore D1)</h3>
@@ -36,7 +12,7 @@
                 @csrf
                 <div>
                     <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">ID Produk</label>
-                    <input type="text" name="id_produk" value="{{ old('id_produk') }}" required
+                    <input type="text" name="id_produk" value="{{ old('id_produk') }}" required maxlength="20"
                         placeholder="Cth: PRD-002"
                         class="w-full px-4 py-2.5 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none">
                 </div>
@@ -129,7 +105,8 @@
                                         </button>
 
                                         <form action="{{ route('admin.produk.destroy', $p->id_produk) }}" method="POST"
-                                            onsubmit="return confirm('Yakin ingin menghapus produk {{ $p->id_produk }} - {{ $p->nama_produk }}?')">
+                                            data-id="{{ $p->id_produk }}" data-nama="{{ $p->nama_produk }}"
+                                            onsubmit="return konfirmasiHapus(this)">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit"
@@ -167,6 +144,7 @@
             <form id="form-edit-produk" method="POST" class="p-6 space-y-4">
                 @csrf
                 @method('PUT')
+                <input type="hidden" name="_edit_id" id="edit_id_hidden" value="{{ old('_edit_id') }}">
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
@@ -230,6 +208,7 @@
         function bukaModalEdit(btn) {
             const id = btn.getAttribute('data-id');
             formEdit.action = `/admin/produk/${encodeURIComponent(id)}`;
+            document.getElementById('edit_id_hidden').value = id;
             document.getElementById('edit-kode-label').textContent = `Kode Produk: ${id}`;
             document.getElementById('edit_nama_produk').value = btn.getAttribute('data-nama') || '';
             document.getElementById('edit_kategori').value = btn.getAttribute('data-kategori') || '';
@@ -242,20 +221,32 @@
             modalEdit.classList.add('flex');
         }
 
+        function konfirmasiHapus(form) {
+            const id = form.getAttribute('data-id') || '';
+            const nama = form.getAttribute('data-nama') || '';
+            return confirm(`Yakin ingin menghapus produk ${id} - ${nama}?`);
+        }
+
         function tutupModalEdit() {
             modalEdit.classList.add('hidden');
             modalEdit.classList.remove('flex');
         }
 
-        const flashAlert = document.getElementById('flash-alert');
-
-        function tutupAlert() {
-            if (!flashAlert) return;
-            flashAlert.classList.add('opacity-0');
-            setTimeout(() => flashAlert.remove(), 500);
-        }
-        if (flashAlert) {
-            setTimeout(tutupAlert, 3000);
-        }
+        @if ($errors->any() && old('_edit_id'))
+            (function () {
+                const editId = @json(old('_edit_id'));
+                formEdit.action = `/admin/produk/${encodeURIComponent(editId)}`;
+                document.getElementById('edit_id_hidden').value = editId;
+                document.getElementById('edit-kode-label').textContent = `Kode Produk: ${editId}`;
+                document.getElementById('edit_nama_produk').value = @json(old('nama_produk', ''));
+                document.getElementById('edit_kategori').value = @json(old('kategori', ''));
+                document.getElementById('edit_spesifikasi').value = @json(old('spesifikasi', ''));
+                document.getElementById('edit_harga').value = @json(old('harga', 0));
+                document.getElementById('edit_stok').value = @json(old('stok', 0));
+                document.getElementById('edit_stok_minimum').value = @json(old('stok_minimum', 0));
+                modalEdit.classList.remove('hidden');
+                modalEdit.classList.add('flex');
+            })();
+        @endif
     </script>
 @endsection

@@ -11,15 +11,10 @@ class AdminMiddleware
 {
     public function handle(Request $request, Closure $next): Response
     {
-        // Cek apakah user sudah login DAN memiliki role 'Admin'
-        if (Auth::check() && Auth::user()->role === 'Admin') {
-            return $next($request);
+        if (!Auth::check() || Auth::user()->role !== 'Admin') {
+            abort(403, 'Akses ditolak! Halaman ini khusus untuk Admin / Logistik.');
         }
 
-        // Jika bukan admin atau belum login, tendang kembali ke halaman login
-        Auth::logout();
-        return redirect()->route('login')->withErrors([
-            'email' => 'Akses ditolak! Halaman ini khusus untuk Admin / Logistik.'
-        ]);
+        return $next($request);
     }
 }

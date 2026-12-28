@@ -10,6 +10,13 @@ class AuthController extends Controller
     // Menampilkan halaman login
     public function showLoginForm()
     {
+        if (Auth::check()) {
+            $redirect = $this->redirectByRole(Auth::user());
+            if ($redirect) {
+                return $redirect;
+            }
+        }
+
         return view('auth.login');
     }
 
@@ -23,27 +30,32 @@ class AuthController extends Controller
 
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
-            $user = Auth::user();
+            $redirect = $this->redirectByRole(Auth::user());
 
-            // Hak akses khusus Admin
-            if ($user->role === 'Admin') {
-                return redirect()->route('admin.dashboard');
-            } elseif ($user->role === 'Vendor') {
-                return redirect()->route('vendor.dashboard');
-            } elseif ($user->role === 'Supervisor') {
-                return redirect()->route('supervisor.dashboard');
-            } elseif ($user->role === 'Pelanggan') {
-                return redirect()->route('pelanggan.dashboard'); 
+            if ($redirect) {
+                return $redirect;
             }
+
             Auth::logout();
             return back()->withErrors([
-                'email' => 'Akses ditolak! Akun ini bukan hak akses Admin.',
+                'email' => 'Akses ditolak! Role akun ini tidak dikenali.',
             ]);
         }
 
         return back()->withErrors([
             'email' => 'Email atau password yang Anda masukkan salah.',
         ])->onlyInput('email');
+    }
+
+    private function redirectByRole($user)
+    {
+        return match ($user->role) {
+            'Admin' => redirect()->route('admin.dashboard'),
+            'Vendor' => redirect()->route('vendor.dashboard'),
+            'Supervisor' => redirect()->route('supervisor.dashboard'),
+            'Pelanggan' => redirect()->route('pelanggan.dashboard'),
+            default => null,
+        };
     }
 
     // Proses logout (menghapus session)

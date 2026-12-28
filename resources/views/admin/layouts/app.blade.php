@@ -123,11 +123,23 @@
             <!-- Page Body -->
             <main class="flex-1 overflow-y-auto p-8">
                 @if (session('success'))
-                    <div
-                        class="mb-6 bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 rounded-xl text-sm shadow-xs flex items-center space-x-3">
-                        <span class="text-emerald-500 font-bold">✓</span>
-                        <span>{{ session('success') }}</span>
+                    <div id="flash-alert"
+                        class="mb-6 bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 rounded-xl text-sm shadow-xs flex items-center justify-between transition-opacity duration-500">
+                        <div class="flex items-center space-x-3">
+                            <span class="text-emerald-500 font-bold">✓</span>
+                            <span>{{ session('success') }}</span>
+                        </div>
+                        <button type="button" onclick="const el=document.getElementById('flash-alert');if(el)el.remove();"
+                            class="text-emerald-600 hover:text-emerald-900 font-bold text-base leading-none ml-4">×</button>
                     </div>
+                    <script>
+                        setTimeout(() => {
+                            const el = document.getElementById('flash-alert');
+                            if (!el) return;
+                            el.classList.add('opacity-0');
+                            setTimeout(() => el.remove(), 500);
+                        }, 4000);
+                    </script>
                 @endif
 
                 @if ($errors->any())

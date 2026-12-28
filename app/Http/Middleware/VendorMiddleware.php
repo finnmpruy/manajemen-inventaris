@@ -11,13 +11,10 @@ class VendorMiddleware
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if (Auth::check() && Auth::user()->role === 'Vendor') {
-            return $next($request);
+        if (!Auth::check() || Auth::user()->role !== 'Vendor') {
+            abort(403, 'Akses ditolak! Halaman ini khusus untuk Vendor / Supplier.');
         }
 
-        Auth::logout();
-        return redirect()->route('login')->withErrors([
-            'email' => 'Akses ditolak! Halaman ini khusus untuk Vendor / Supplier.'
-        ]);
+        return $next($request);
     }
 }
